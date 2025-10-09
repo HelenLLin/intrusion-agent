@@ -1,0 +1,34 @@
+# Core ML/DL frameworks
+torch
+torchvision
+scikit-learn
+numpy
+pandas
+
+# Data processing
+scipy
+matplotlib
+seaborn
+
+# Web framework and API
+fastapi
+uvicorn
+pydantic
+
+# Dashboard
+streamlit
+plotly
+
+# Security and validation
+python-multipart
+python-jose[cryptography]
+passlib[bcrypt]
+
+# Utilities
+python-dotenv
+tqdm
+
+# Jupyter notebook support
+jupyter
+ipykernel
+notebook
