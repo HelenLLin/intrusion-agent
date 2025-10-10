@@ -22,11 +22,6 @@ python run_training.py
 python run_dashboard.py
 ```
 
-### Setting up AI Explanations (Optional)
-1. Get API key from: https://makersuite.google.com/app/apikey
-2. Set environment variable: `export GEMINI_API_KEY=your_api_key`
-3. Enable "🤖 AI Explanations" checkbox in the dashboard sidebar
-
 ## Project Structure
 
 ```
@@ -75,10 +70,3 @@ intrusion_agent/
 - Unusual protocols
 - High data transfer
 - Suspicious port patterns
-
-### AI-Powered Explanations (Optional)
-- Google Gemini AI integration for detailed security analysis
-- Explains why each anomaly was flagged
-- Suggests potential attack vectors and mitigation strategies
-- Integrated directly in dashboard (no separate files needed)
-- Requires Gemini API key (free tier available)
