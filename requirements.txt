@@ -28,6 +28,9 @@ passlib[bcrypt]
 python-dotenv
 tqdm
 
+# AI/LLM Integration
+google-generativeai
+
 # Jupyter notebook support
 jupyter
 ipykernel

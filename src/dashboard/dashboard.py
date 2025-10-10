@@ -7,10 +7,58 @@ from datetime import datetime
 import plotly.express as px
 import plotly.graph_objects as go
 import sys
+import os
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+# Load environment variables
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass  # dotenv not available, will use system env vars
+
+# Try to import Gemini AI (optional)
+try:
+    import google.generativeai as genai
+    GEMINI_AVAILABLE = True
+except ImportError:
+    GEMINI_AVAILABLE = False
+
 from models.model_detector import load_detector, detect_anomalies
+
+def get_ai_explanation(anomaly_data):
+    """Get AI explanation for an anomaly using Gemini API"""
+    if not GEMINI_AVAILABLE:
+        return "AI explanations require google-generativeai package. Install with: pip install google-generativeai"
+    
+    api_key = os.getenv('GEMINI_API_KEY')
+    if not api_key:
+        return "AI explanations require GEMINI_API_KEY environment variable. Get your API key from: https://makersuite.google.com/app/apikey"
+    
+    try:
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel('gemini-pro-latest')
+        
+        prompt = f"""
+You are a cybersecurity expert analyzing network intrusion detection results.
+
+ANOMALY DETAILS:
+- Protocol: {anomaly_data.get('protocol', 'unknown')}
+- Duration: {anomaly_data.get('duration', 0)} seconds
+- Packets: {anomaly_data.get('packets', 0)}
+- Bytes Transferred: {anomaly_data.get('bytes', 0)}
+- Anomaly Score: {anomaly_data.get('anomaly_score', 0):.3f}
+- Detection Method: {anomaly_data.get('explanation', 'No explanation available')}
+
+Please provide a clear, concise explanation of why this network connection was flagged as anomalous. Keep the explanation professional and short (a few sentences or less).
+"""
+        
+        response = model.generate_content(prompt)
+        return response.text.strip()
+        
+    except Exception as e:
+        return f"AI explanation failed: {str(e)}"
 
 def map_to_model_features(data):
     """Map dashboard inputs to minimal UNSW feature names and let the model preprocessor handle the rest.
@@ -63,6 +111,10 @@ if 'model_loaded' not in st.session_state:
 
 # Sidebar for input
 st.sidebar.header("Input Data")
+
+# AI Explanation Settings
+enable_ai_explanations = st.sidebar.checkbox("AI Explanations", value=False, 
+                                           help="Use Gemini AI to explain anomalies (requires API key)")
 
 # Sample data generator (centered near training distribution)
 if st.sidebar.button("Generate Sample Data"):
@@ -218,6 +270,7 @@ if all_data:
     anomaly_df = df[df['is_anomaly']].copy()
     
     if len(anomaly_df) > 0:
+        # Individual anomaly details
         for idx, row in anomaly_df.iterrows():
             with st.expander(f"Anomaly #{idx+1} - Score: {row['anomaly_score']:.2f}"):
                 st.write(f"**Protocol:** {row['protocol']}")
@@ -226,6 +279,22 @@ if all_data:
                 st.write(f"**Bytes:** {row['bytes']}")
                 st.write(f"**Ports:** {row['source_port']} → {row['dest_port']}")
                 st.write(f"**Explanation:** {row['explanation']}")
+                
+                # AI Explanation for individual anomaly
+                if enable_ai_explanations:
+                    st.markdown("---")
+                    st.markdown("**AI Analysis:**")
+                    with st.spinner("Generating AI explanation..."):
+                        anomaly_data = {
+                            'protocol': row['protocol'],
+                            'duration': row['duration'],
+                            'packets': row['packets'],
+                            'bytes': row['bytes'],
+                            'anomaly_score': row['anomaly_score'],
+                            'explanation': row['explanation']
+                        }
+                        ai_explanation = get_ai_explanation(anomaly_data)
+                        st.markdown(ai_explanation)
                 
                 # Risk assessment
                 if row['anomaly_score'] > 0.8:
@@ -274,3 +343,33 @@ if all_data:
 
 else:
     st.info("Use the sidebar to add data for analysis")
+    
+    # Demo section
+    st.subheader("How This Works")
+    st.markdown("""    
+    **Scoring:**
+    - Model: Reconstruction error compared to learned normal patterns
+    - Rules: Each rule adds to the anomaly score (0-1)
+    - Score >threshold = Anomaly detected
+    - Higher scores = Higher risk
+    """)
+
+    st.subheader("Feature Guidelines")
+
+    st.markdown("""
+    **Duration (seconds):**
+    - Normal: 0.001 - 10 seconds
+    - Suspicious: >10s (data exfiltration), <0.001s (rapid scanning)
+    
+    **Protocol:**
+    - Normal: TCP (web traffic), UDP (DNS, video)
+    - Suspicious: ICMP (network scanning), unusual combinations
+    
+    **Packets:**
+    - Normal: 1 - 500 packets per connection
+    - Suspicious: >500 packets (DDoS), very low counts (scanning)
+    
+    **Bytes Transferred:**
+    - Normal: 0 - 5000 bytes per connection
+    - Suspicious: >5000 bytes (data theft), unusual patterns
+    """)

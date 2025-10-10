@@ -8,6 +8,7 @@ An AI-driven anomaly detection system for network security using advanced autoen
 - **Feature Engineering**: Automatic creation of network flow features
 - **Interactive Dashboard**: Streamlit-based visualization and analysis
 - **Real-time Detection**: Fast anomaly detection on network logs
+- **AI-Powered Explanations**: Google Gemini AI provides detailed security analysis and recommendations
 
 ## Quick Start
 
@@ -20,6 +21,11 @@ python run_training.py
 ```bash
 python run_dashboard.py
 ```
+
+### Setting up AI Explanations (Optional)
+1. Get API key from: https://makersuite.google.com/app/apikey
+2. Set environment variable: `export GEMINI_API_KEY=your_api_key`
+3. Enable "🤖 AI Explanations" checkbox in the dashboard sidebar
 
 ## Project Structure
 
@@ -51,7 +57,8 @@ intrusion_agent/
 1. **Train**: `python run_training.py`
 2. **Dashboard**: `python run_dashboard.py`
 3. **Upload data** or use sample data in the dashboard
-4. **View results** with anomaly scores and explanations
+4. **Enable AI explanations** in sidebar (if API key configured)
+5. **View results** with anomaly scores and AI analysis
 
 ## Anomaly Detection
 
@@ -68,3 +75,10 @@ intrusion_agent/
 - Unusual protocols
 - High data transfer
 - Suspicious port patterns
+
+### AI-Powered Explanations (Optional)
+- Google Gemini AI integration for detailed security analysis
+- Explains why each anomaly was flagged
+- Suggests potential attack vectors and mitigation strategies
+- Integrated directly in dashboard (no separate files needed)
+- Requires Gemini API key (free tier available)
